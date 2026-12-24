@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Remix Remix Remix Remix Remix Remix Ethiopian Insurance — Motor Claim Notification",
+  "description": "Official Motor Accident Notification landing page and claim tracking portal for Ethiopian Insurance Corporation\u0027s Motor Claim Management System.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

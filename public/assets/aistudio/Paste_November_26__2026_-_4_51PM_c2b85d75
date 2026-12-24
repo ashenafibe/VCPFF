@@ -1,0 +1,769 @@
+MOTOR CLAIM
+MANAGEMENT SYSTEM
+SOFTWARE REQUIREMENTS SPECIFICATION
+
+Document version	1.0
+Document type	Software Requirements Specification
+Application model	Web-based application
+Access model	Role-Based Access Control (RBAC)
+Organization model	Multi-branch
+User environments	Company staff, clients and garages
+Workflow model	Configurable multi-level approvals
+Status	Draft for business and technical review
+
+Prepared from the business requirements and workflow provided for the MCMS initiative.
+ 
+Document Control
+Item	Description
+Purpose	Define the functional, technical, security and operational requirements for the Motor Claim Management System.
+Primary audience	Business owners, claims management, operational departments, technical teams, software developers, testers and implementation teams.
+Version	1.0
+Status	Draft for review and approval.
+
+Table of Contents
+•	1. Introduction
+•	2. System Users and Organizational Structure
+•	3. Role-Based Access Control and Permission Management
+•	4. Multi-Branch Management
+•	5. Functional Requirements
+•	6. End-to-End Claim Workflow
+•	7. Dashboard and Reporting Requirements
+•	8. Data Management and Database Requirements
+•	9. Workflow Engine Requirements
+•	10. Non-Functional Requirements
+•	11. Integration Requirements
+•	12. User Interface Requirements
+•	13. System Business Rules
+•	14. Claim Lifecycle and Closure Requirements
+•	15. Acceptance Criteria and System Testing
+•	16. Recommended Technical Architecture
+•	17. Implementation Phases
+•	18. Outstanding Business Decisions
+•	19. Final System Deliverables
+•	20. Final Acceptance Statement
+ 
+1. Introduction
+1.1 Purpose
+The purpose of this document is to define the requirements for a centralized Motor Claim Management System (MCMS). The system will automate the complete motor insurance claim process from client claim notification through verification, investigation, assessment, bidding, repair, vehicle release and claim closure.
+1.2 Business Objectives
+•	Reduce manual claim processing and paper-based administration.
+•	Improve accountability across operational, technical and non-technical departments.
+•	Establish clear approval and authorization procedures.
+•	Reduce claim processing time and improve visibility of pending work.
+•	Improve communication among clients, company employees and garages.
+•	Maintain centralized claim documents, reports and approval history.
+•	Improve transparency and traceability of garage bidding.
+•	Provide management with accurate branch, employee and claim performance reports.
+1.3 Scope
+MCMS will be a web-based, multi-branch application with separate internal staff, client and garage portals. Each branch will manage its authorized claims and activities, while authorized head-office users may view consolidated information.
+Portal	Users	Main access
+Internal staff portal	System Admin and company employees	Role-specific dashboards, claim processing, task assignment, approvals and reports.
+Client portal	Insurance clients	Submit claim notifications, upload documents, track claims, review reports, submit complaints and confirm repairs.
+Garage portal	Registered garages	Receive invitations, submit bids, receive work orders, request additional repairs and update repair progress.
+
+1.4 Definitions and Abbreviations
+Term	Meaning
+MCMS	Motor Claim Management System
+RBAC	Role-Based Access Control
+SRS	Software Requirements Specification
+Claim Adjuster	Employee responsible for claim processing
+Surveyor	Employee responsible for vehicle inspection and damage assessment
+Survey Supervisor	Employee who supervises and reviews surveyor work
+Surveyor Head	Head of technical assessment
+Bid Committee	Authorized committee responsible for bid opening and evaluation
+Work Order	Authorization to repair a vehicle
+Joint Assessment	Assessment conducted jointly with relevant parties
+Non-Joint Assessment	Assessment conducted separately
+SLA	Service Level Agreement
+Audit Trail	Record of system activities and changes
+
+2. System Users and Organizational Structure
+2.1 User Groups
+User group	Roles	Primary responsibility
+System Administration	System Admin	System governance, users, groups, roles, permissions, branches and configurations.
+Operational	Underwriting Manager; Underwriter; Claim Manager; Claim Adjuster; Recovery Collector	Policy verification, claim processing, investigation coordination, approvals, recovery.
+Technical	Surveyor Head; Surveyor Supervisor; Surveyor; Garage Supervisor	Vehicle inspection, assessment, technical review, garage-side inspection support.
+Non-Technical	Non-Technical Manager; Handover Officer; Tower Supervisor	Towing coordination, vehicle handover, non-technical supervision and release acceptance.
+External users	Clients; Garages; Towing providers where enabled	Restricted access to their own claims, assignments, bids and service activities.
+
+2.2 System Administrator Responsibilities
+•	Create, edit, activate, deactivate and suspend users.
+•	Create and manage user groups and roles.
+•	Create permissions and assign permissions to roles.
+•	Assign roles and branch access to users.
+•	Configure dashboard access and module visibility.
+•	Manage branches, departments and workflow configurations.
+•	Manage document categories, notification settings and system parameters.
+•	Review login activity, user activity and audit logs.
+Administrative privileges shall be separate from business approval privileges. A System Admin shall not automatically receive authority to approve claims, financial transactions or technical reports.
+2.3 User Management Requirements
+ID	Requirement	Priority
+UM-001	System Admin shall create users.	High
+UM-002	System Admin shall edit user profiles.	High
+UM-003	System Admin shall activate and deactivate users.	High
+UM-004	System Admin shall assign users to branches.	High
+UM-005	System Admin shall assign user groups.	High
+UM-006	System Admin shall assign one or more authorized roles.	High
+UM-007	System Admin shall reset user passwords using a secure process.	High
+UM-008	System shall prevent duplicate usernames.	High
+UM-009	System shall maintain login history.	High
+UM-010	System shall record user activities.	High
+UM-011	System shall support employee transfer between branches with history.	Medium
+UM-012	System shall support account suspension.	High
+
+2.4 User Profile Fields
+Field	Description
+Employee ID	Unique employee identifier
+Full name	Employee legal or registered name
+Username	Unique login name
+Email and phone	Contact details
+Department	Organizational department
+User group	System Admin, Operational, Technical or Non-Technical
+Role(s)	Authorized job role(s)
+Branch	Primary assigned branch
+Reporting manager	Immediate supervisor
+Account status	Active, inactive or suspended
+Authentication	Password setup/reset and optional MFA
+
+Multiple roles may be assigned only when authorized. Combined permissions must be evaluated while preserving separation-of-duty restrictions.
+3. Role-Based Access Control and Permission Management
+3.1 Permission Hierarchy
+Company → Branch → User Group → User Role → Module → Permission
+3.2 Permission Definitions
+Permission	Description
+View	View authorized records
+Create	Create new records
+Edit	Modify eligible records
+Submit	Submit records for processing
+Verify	Verify information
+Assign	Assign work to employees
+Approve	Approve submitted activities
+Reject	Reject submitted activities
+Return	Return records for correction
+Download	Download authorized attachments
+Delete	Delete eligible records under controlled rules
+Export	Export authorized reports
+
+3.3 Initial Role Permission Matrix
+Role	View	Create/Edit	Assign	Approve
+System Admin	Yes	Yes	Yes	Admin configuration only
+Underwriting Manager	Yes	Yes	As configured	Yes
+Underwriter	Yes	Yes	No	No
+Claim Manager	Yes	Yes	As configured	Yes
+Claim Adjuster	Yes	Yes	Yes	No
+Recovery Collector	Yes	Yes	No	No
+Surveyor Head	Yes	Yes	Yes	Yes
+Surveyor Supervisor	Yes	Yes	Yes	Yes
+Surveyor	Yes	Yes	No	No
+Garage Supervisor	Yes	Yes	Yes	No
+Non-Technical Manager	Yes	Yes	As configured	Yes
+Handover Officer	Yes	Yes	No	No
+Tower Supervisor	Yes	Yes	Yes	No
+
+This is an initial access matrix. Detailed module-level permissions must be configured and approved by the business owner.
+3.4 Separation of Duties
+•	The user who prepares a transaction cannot approve that same transaction.
+•	Claim Adjusters prepare designated requests; Claim Managers approve them.
+•	Surveyors prepare reports; Survey Supervisors review them; Surveyor Heads approve designated reports.
+•	Garage users submit bids and repair updates but cannot alter committee decisions.
+•	Approval attempts by the original preparer shall be blocked, even if that person has multiple roles.
+•	All approval decisions must record approver identity, date, time, decision and comments.
+3.5 Branch-Based Authorization
+•	Every claim shall be associated with a branch.
+•	Users shall see only records within their authorized branch scope.
+•	Head-office and cross-branch access shall require explicit permission.
+•	Branch transfers shall preserve the original branch and transfer history.
+•	Reports shall respect the viewer's branch permissions.
+4. Multi-Branch Management
+4.1 Branch Management
+System Admin shall create and manage branches with branch code, name, location, contact information, branch manager, status and associated departments.
+4.2 Branch Workflow
+•	Client submits a claim notification.
+•	System identifies the appropriate branch based on configured policy, incident-location or business rules.
+•	Claim is assigned to the branch.
+•	Branch Claim Adjuster receives and processes the notification.
+•	Authorized head-office users monitor progress across branches.
+4.3 Branch Reporting
+•	Claims per branch
+•	Pending approvals
+•	Claims under investigation and assessment
+•	Claims under repair and completed claims
+•	Average processing duration
+•	Outstanding tasks
+•	Garage performance
+•	Employee performance
+5. Functional Requirements
+5.1 Client Portal and Claim Notification Module
+Clients shall use a secure web portal to submit motor claim notifications, upload evidence, track claim progress and respond to designated approval requests.
+•	Client registration or secure access to an existing account.
+•	Capture policy, insured, vehicle, incident date/time/location and accident description.
+•	Capture whether the vehicle is drivable.
+•	Upload accident photographs and supporting documents.
+•	Generate a unique claim reference number.
+•	Allow clients to track their own claims and receive notifications.
+•	Allow clients to approve designated reports, submit complaints and confirm completed repairs.
+•	Restrict clients to their own claims and authorized documents.
+5.2 Claim Registration and Insurance Verification
+Claim Adjuster reviews the incoming notification, registers the claim and coordinates insurance verification.
+•	View, accept, reject or return incoming notifications with reasons.
+•	Register claim and associate client, policy, vehicle and branch.
+•	Record vehicle drivable status and required documents.
+•	Verify policy number, insured name, effective/expiry dates, vehicle registration, coverage, policy status and limitations.
+•	Support integration with the policy administration system or manual verification by authorized staff.
+•	Record outcomes such as verified, not insured, expired, vehicle not covered, pending verification or rejected.
+5.3 Police Report Request Module
+Claim Adjuster prepares and tracks police report requests.
+•	Record police station, incident reference and request date.
+•	Attach request documents and supporting evidence.
+•	Track submitted, pending response, received and verified statuses.
+•	Upload received police reports and retain history.
+5.4 Towing and Vehicle Handover Module
+For non-drivable vehicles, Claim Adjuster requests towing, Tower Supervisor assigns a towing provider and Handover Officer records vehicle receipt.
+•	Capture claim, vehicle, accident location, condition, destination, requested date and instructions.
+•	Assign authorized towing company and employee.
+•	Record towing vehicle, pickup time, expected arrival and completion.
+•	Record vehicle registration, condition, accessories, mileage, photographs, keys, documents, missing items, storage location and receipt acknowledgement.
+•	Generate a handover receipt and preserve the handover record.
+5.5 Investigation Management Module
+Claim Adjuster prepares an investigation report when required.
+•	Record claim and accident details, police report information and witness information.
+•	Record findings, photographs, supporting documents and recommendations.
+•	Support corrections and additional investigation requests.
+•	Maintain investigation status and history.
+5.6 Damage Assessment Request Module
+Claim Adjuster prepares the request and Claim Manager approves it before technical assignment.
+•	Create request and attach investigation documents.
+•	Submit for Claim Manager review.
+•	Allow approve, reject or return with comments.
+•	Route approved requests to Surveyor Head.
+•	Prevent technical assignment before required approval.
+5.7 Technical Assessment Management Module
+Surveyor Head, Survey Supervisor, Surveyor and Garage Supervisor coordinate inspection and technical reporting.
+•	Surveyor Head receives approved requests and assigns Survey Supervisor.
+•	Survey Supervisor assigns Surveyors and monitors inspection work.
+•	Surveyor conducts inspection, records damaged parts, repair/replacement recommendations, estimates and photographs.
+•	Garage Supervisor prepares inspection location and coordinates mechanics for non-joint assessments.
+•	Support joint and non-joint assessment types.
+•	Surveyor prepares preliminary report; Supervisor checks; Surveyor Head approves.
+•	Send approved report to client for approval or complaint.
+•	On complaint, return to Surveyor Head for reassignment to another Surveyor; preserve previous reports and repeat review/approval.
+•	Prepare and submit final assessment report.
+5.8 Garage Management Module
+Registered garages access a restricted portal for bids and repair activities.
+•	Garage registration and approval by authorized company personnel.
+•	View assigned claims, invitations and approved work orders.
+•	Submit bid documents, repair cost breakdown, parts, labor and completion estimates.
+•	Accept or decline work assignments with reasons.
+•	Update repair progress and upload evidence.
+•	Submit additional repair requests and completion notifications.
+•	Restrict garages to their own records and invitations; prevent access to competitors' bids.
+5.9 Bid Management and Committee Module
+Claim Adjuster prepares bid invitation, Claim Manager approves it, garages submit bids and the authorized committee opens and evaluates bids.
+•	Create and approve bid invitations after required assessment/client approval.
+•	Invite eligible garages and record deadlines.
+•	Receive garage identity, bid amount, cost breakdown, parts, labor, completion period, documents and validity.
+•	Configure committee members and permissions.
+•	Record bid opening, participants, evaluation criteria, decision, winning garage and reasons.
+•	Generate committee minutes and approval records.
+•	Time-stamp and preserve bid documents; committee members cannot alter submitted garage bids.
+5.10 Work Order Management Module
+Claim Adjuster prepares work order and Claim Manager approves it before garage repair begins.
+•	Retrieve approved assessment and winning bid details.
+•	Specify authorized repairs, parts, labor, cost, commencement and expected completion.
+•	Submit for Claim Manager approval.
+•	Make approved work order available to winning garage.
+•	Preserve work order versions and approval history.
+5.11 Additional Repair Request Module
+Garage submits additional damage requests during repair; Claim Adjuster, Claim Manager and Surveyor perform the required reviews.
+•	Garage submits additional repair items and supporting evidence.
+•	Claim Adjuster reviews completeness and business justification.
+•	Claim Manager approves or rejects financial/operational request.
+•	Surveyor accepts or rejects the technical assessment.
+•	Add approved items to the work order with revision history.
+•	Prevent unauthorized chargeable work except under an explicitly approved emergency procedure.
+5.12 Repair Completion and Final Inspection Module
+Garage announces completion; Surveyor performs final inspection and client confirms repair where required.
+•	Garage submits completion notification and photographs.
+•	Surveyor inspects repaired items and records accepted/rejected items.
+•	Rejected repairs are returned to garage with correction instructions.
+•	Accepted repairs trigger client notification.
+•	Client reviews and confirms completed repair.
+•	Store final inspection report and client acknowledgement.
+5.13 Vehicle Release Management Module
+Vehicle release consists of release-request acceptance and final garage release.
+•	Claim Adjuster prepares release request.
+•	Claim Manager approves release request.
+•	Non-Technical Manager reviews and accepts/authorizes release activity.
+•	Claim Adjuster prepares final release-from-garage documentation.
+•	Claim Manager approves final release.
+•	Garage receives authorization and releases vehicle.
+•	Client or authorized recipient acknowledges collection.
+•	Record vehicle condition, outstanding matters, authorization, collection date, recipient and final documents.
+5.14 Recovery Collection Module
+Recovery Collector manages assigned recovery-related cases.
+•	Create and manage recovery cases.
+•	Record responsible party, recovery amount and supporting documents.
+•	Track collection records, outstanding balances and follow-up dates.
+•	Generate recovery reports.
+•	Apply company recovery policy and financial approval rules.
+5.15 Notification Management Module
+System sends in-app, email and SMS notifications subject to configured integrations.
+•	Notify new claims, assignments, verification, police requests, towing, handover and investigation.
+•	Notify assessment assignments, report approvals, client complaints and bid milestones.
+•	Notify work order approval, additional repair, completion, inspection and release.
+•	Include reference number, event, date and appropriate action link.
+•	Record notification status and delivery attempts.
+6. End-to-End Claim Workflow
+6.1 Common Claim Intake
+•	Client submits claim notification and supporting documents.
+•	System generates claim reference number.
+•	Claim Adjuster accepts and registers claim.
+•	Insurance coverage is verified by authorized personnel.
+•	Claim Adjuster prepares police report request where required.
+•	Claim Adjuster records whether vehicle is drivable.
+6.2 Drivable Vehicle Workflow
+Step	Activity	Responsible role
+1	Assign inspection to Survey Supervisor	Claim Adjuster
+2	Assign Surveyor	Survey Supervisor
+3	Prepare survey report	Surveyor
+4	Review/approve report	Survey Supervisor
+5	Accept submitted report	Client
+6	Prepare bid request	Claim Adjuster
+7	Approve bid request	Claim Manager
+8	Assign investigator where required	Authorized operational role
+9	Collect garage bid documents	Investigator / authorized role
+10	Open and evaluate bids	Bid Committee
+11	Select winning bidder	Bid Committee
+12	Prepare work order	Claim Adjuster
+13	Approve work order	Claim Manager
+14	Announce repair completion	Garage
+15	Inspect completed repair	Surveyor
+16	Confirm repair	Client
+17	Prepare release papers	Claim Adjuster
+18	Approve release	Claim Manager
+19	Release vehicle	Garage
+
+6.3 Non-Drivable Vehicle Workflow
+Step	Activity	Responsible role
+1	Prepare towing request	Claim Adjuster
+2	Review and assign towing	Tower Supervisor
+3	Tow vehicle	Towing company
+4	Receive and record vehicle	Handover Officer
+5	Prepare investigation report	Claim Adjuster
+6	Prepare assessment request	Claim Adjuster
+7	Approve assessment request	Claim Manager
+8	Assign task to supervisor	Surveyor Head
+
+6.4 Technical Assessment Decision
+Stage	Joint assessment	Non-joint assessment
+Assignment	Survey Supervisor assigns Surveyors.	Assign Surveyor and Garage Supervisor.
+Location	Confirm joint inspection location.	Garage Supervisor prepares location.
+Support	Coordinate parties as needed.	Garage Supervisor assigns supporting mechanics.
+Inspection	Surveyor conducts inspection.	Surveyor conducts inspection with garage-side support.
+Report	Surveyor prepares preliminary report.	Surveyor prepares preliminary report.
+Approval	Supervisor checks; Surveyor Head approves.	Supervisor checks; Surveyor Head approves.
+
+6.5 Bidding, Repair and Release Sequence
+•	Client accepts the approved assessment report.
+•	Claim Adjuster prepares invitation for bid; Claim Manager approves.
+•	Garages submit bidder documents.
+•	Bid Committee opens and evaluates bids and selects a winner.
+•	Claim Adjuster prepares work order; Claim Manager approves.
+•	Garage performs repair and may submit additional repair requests.
+•	Additional requests pass Claim Adjuster review, Claim Manager approval and Surveyor technical decision.
+•	Garage announces completion; Surveyor inspects; client approves.
+•	Claim Adjuster prepares release request; Claim Manager approves; Non-Technical Manager accepts.
+•	Claim Adjuster prepares final release documentation; Claim Manager approves; garage releases vehicle.
+•	System records vehicle collection and closes claim when all closure conditions are met.
+6.6 Workflow Diagram (Text Representation)
+Client notification → Claim registration → Insurance verification → Drivable decision
+DRIVABLE: Survey assignment → Report → Supervisor approval → Client acceptance → Bid → Work order
+NON-DRIVABLE: Towing → Handover → Investigation → Assessment request → Technical assessment → Client acceptance → Bid
+COMMON: Garage bids → Committee selection → Work order → Repair → Additional work (if any) → Final inspection → Client confirmation → Release approvals → Garage release → Claim closure
+Business note: Drivable and non-drivable paths converge at the appropriate bidding stage only after their respective technical and client approval requirements have been satisfied. Investigation or additional approvals may be required in either path under configured business rules.
+7. Dashboard and Reporting Requirements
+Dashboard / role	Dashboard information
+System Admin	Users, active/inactive accounts, branches, groups, roles, permissions, login activity, system activity and consolidated claim summaries.
+Underwriting Manager	Policies verified, pending verification, rejected verification, policy exceptions and verification processing time.
+Underwriter	Assigned verification tasks, pending policy checks, completed verifications and returned tasks.
+Claim Manager	Registered claims, pending approvals, assessment requests, bid requests, work orders, additional repair approvals, releases and SLA exceptions.
+Claim Adjuster	New notifications, pending registration, insurance checks, police requests, investigation, assessment, bidding, work orders and release preparation.
+Recovery Collector	Assigned recovery cases, pending collections, completed collections, outstanding recovery amounts and follow-ups.
+Surveyor Head	Pending assessment assignments, reports awaiting approval, returned reports, complaints, reassignments and final reports.
+Survey Supervisor	Assigned inspections, pending surveyor assignments, reports awaiting review, returned reports and overdue inspections.
+Surveyor	Assigned vehicles, pending inspections, draft/submitted reports, additional repair assessments and final inspections.
+Garage Supervisor	Inspection locations, joint/non-joint inspections, mechanic assignments and support tasks.
+Non-Technical Manager	Pending release acceptance, approved release requests and completed releases.
+Handover Officer	Vehicles awaiting handover, received vehicles, incomplete records and vehicles in storage.
+Tower Supervisor	New towing requests, pending assignments, assigned providers, towing in progress and completed towing.
+
+7.1 Management Reports
+Report	Available filters
+Claim Summary	Branch, date, status
+Claim Processing	Branch, employee, duration
+Insurance Verification	Policy status, branch
+Towing Report	Company, branch, date
+Handover Report	Location, officer, date
+Investigation Report	Employee, status, date
+Survey Report	Surveyor, supervisor, branch
+Assessment Report	Assessment type, date
+Client Complaint Report	Surveyor, branch, status
+Garage Bid Report	Garage, amount, date
+Work Order Report	Garage, cost, status
+Additional Repair Report	Garage, amount, status
+Vehicle Release Report	Branch, date, status
+Recovery Report	Collector, amount, status
+User Activity Report	User, role, branch
+
+Reports shall support PDF and Excel export subject to role and branch permissions.
+8. Data Management and Database Requirements
+8.1 Database Design Principles
+•	Use a centralized relational database.
+•	Support multiple branches, user groups, roles and permissions.
+•	Support multiple reports, bids, work orders, repair requests and approvals per claim.
+•	Give every major business record a unique identifier, timestamps, status and responsible user.
+•	Preserve version history and auditability for important records.
+8.2 Core Database Entities
+Entity / table	Purpose
+Branches	Company branch information
+Departments	Department information
+Users	Employee accounts
+UserGroups	Operational, Technical and Non-Technical groups
+Roles	Employee roles
+Permissions	Available permissions
+RolePermissions	Role-permission assignments
+UserRoles	User-role assignments
+Dashboards	Dashboard configurations
+DashboardPermissions	Dashboard access
+Clients	Customer information
+Policies	Insurance policies
+Vehicles	Vehicle information
+Claims	Registered claims
+ClaimNotifications	Client notifications
+PoliceRequests	Police report requests
+TowingRequests	Towing requests
+TowingAssignments	Towing company assignments
+VehicleHandovers	Vehicle handover records
+Investigations	Investigation reports
+AssessmentRequests	Damage assessment requests
+SurveyAssignments	Surveyor assignments
+SurveyReports	Assessment reports
+SurveyReportVersions	Revised report history
+ClientFeedback	Client approvals and complaints
+Garages	Registered garages
+GarageBids	Bid submissions
+BidCommittees	Committee configuration
+BidEvaluations	Committee evaluation records
+WorkOrders	Repair orders
+AdditionalRepairRequests	Additional damage requests
+RepairProgress	Garage repair progress
+FinalInspections	Final inspection records
+VehicleReleases	Vehicle release records
+RecoveryCases	Recovery records
+Documents	Document metadata
+Notifications	Notification records
+ApprovalHistory	Approval records
+AuditLogs	System audit trail
+WorkflowDefinitions	Workflow configurations
+WorkflowInstances	Individual workflow executions
+WorkflowTasks	Assigned workflow activities
+
+8.3 Data Integrity Requirements
+•	Every claim must have a unique claim number and be linked to a client and branch.
+•	Every claim shall reference an insurance policy or an explicit unverified-policy record.
+•	Every approval shall be linked to the approving user.
+•	Every task shall have an assigned responsible user or authorized group.
+•	Every report revision shall retain previous versions.
+•	Every garage bid shall be linked to an approved bid invitation.
+•	Every work order shall be linked to an approved bid or explicitly authorized alternative.
+•	Financial amounts shall use a defined currency.
+•	Archived records shall remain traceable where required by policy or law.
+9. Workflow Engine Requirements
+9.1 Configurable Workflow
+•	Workflow name and stages
+•	Responsible group and role
+•	Approval levels
+•	Assignment rules
+•	Mandatory fields and documents
+•	Rejection and return conditions
+•	Notification rules
+•	SLA durations and escalation rules
+9.2 Workflow Task Statuses
+Status	Description
+Draft	Record is being prepared
+Submitted	Sent for processing
+Pending Assignment	Awaiting assignment
+Assigned	Assigned to employee
+In Progress	Employee is working
+Pending Review	Awaiting reviewer
+Pending Approval	Awaiting authorized approver
+Approved	Approved
+Rejected	Rejected with reason
+Returned	Returned for correction
+Reassigned	Assigned to another employee
+Completed	Activity completed
+Cancelled	Cancelled through authorized action
+
+9.3 Workflow Rules and Escalation
+•	No task shall move forward without required conditions.
+•	Only authorized users may assign tasks.
+•	Employees cannot approve their own submissions.
+•	Rejections and returns require comments.
+•	Reassignment preserves prior assignment history.
+•	Every stage transition records user, date and time.
+•	Overdue tasks trigger reminders and configured escalation.
+•	Client complaints initiate the configured reassessment process.
+•	Approved records cannot be silently overwritten.
+•	Escalation timings shall be configurable by management.
+10. Non-Functional Requirements
+10.1 Security
+ID	Requirement
+NFR-001	Secure authentication and password hashing.
+NFR-002	Role-based authorization and branch access restrictions.
+NFR-003	Enforce separation of duties.
+NFR-004	Use HTTPS for data in transit.
+NFR-005	Support account lockout and secure password reset.
+NFR-006	Maintain protected audit logs.
+NFR-007	Prevent unauthorized document access.
+NFR-008	Support session expiration.
+NFR-009	Protect sensitive client and financial information.
+
+10.2 Performance
+•	Target normal dashboard page loads within three seconds under agreed normal operating conditions.
+•	Support concurrent users across branches.
+•	Use pagination and filtering for large data sets.
+•	Support efficient document upload and report generation.
+•	Validate performance targets through load and performance testing.
+10.3 Availability, Usability and Scalability
+•	Support modern web browsers and responsive desktop, tablet and mobile layouts.
+•	Provide backup, recovery, monitoring and disaster recovery procedures.
+•	Support planned maintenance and error logging.
+•	Support additional branches, departments, roles, claim types, garages, workflow stages and user concurrency.
+•	Provide clear validation messages, claim search, workflow progress and overdue task indicators.
+10.4 Auditability
+•	Record login/logout, creation/modification, approvals/rejections, assignments/reassignments, document events where appropriate, client decisions, bid events, financial changes and workflow transitions.
+11. Integration Requirements
+Integration	Purpose	Priority
+Policy Administration System	Insurance policy verification	High
+SMS Gateway	SMS notifications	High
+Email Service	Email notifications	High
+Document Storage	Secure document management	High
+Payment / Finance System	Financial and recovery information	Medium
+Identity Provider	Centralized employee authentication	Medium
+GPS / Tracking Service	Vehicle towing tracking	Optional
+Reporting / BI System	Advanced management analytics	Medium
+
+Integrations shall use secure authentication, controlled data exchange, error handling and appropriate audit records.
+12. User Interface Requirements
+12.1 Common Internal Layout
+The internal application shall provide a consistent header, branch and user context, notification area, role-specific navigation, dashboard widgets, search and task lists.
+12.2 Required Screens
+Screen	Access
+Login	All authorized users
+Main Dashboard	All authorized users
+User Management	System Admin
+User Group Management	System Admin
+Role Management	System Admin
+Permission Management	System Admin
+Branch Management	System Admin
+Claim Notification	Client
+Claim Registration	Claim Adjuster
+Insurance Verification	Underwriter / authorized verifier
+Police Report Request	Claim Adjuster
+Towing Request	Claim Adjuster
+Towing Assignment	Tower Supervisor
+Vehicle Handover	Handover Officer
+Investigation	Claim Adjuster
+Damage Assessment Request	Claim Adjuster / Claim Manager
+Survey Assignment	Surveyor Head / Supervisor
+Assessment Report	Surveyor
+Report Approval	Supervisor / Surveyor Head
+Client Report Approval	Client
+Bid Invitation	Claim Adjuster
+Bid Submission	Garage
+Bid Evaluation	Committee
+Work Order	Claim Adjuster / Claim Manager
+Additional Repair Request	Garage / Adjuster / Surveyor
+Repair Progress	Garage
+Final Inspection	Surveyor
+Release Request	Claim Adjuster
+Release Approval	Claim Manager / Non-Technical Manager
+Vehicle Release	Garage
+Recovery Management	Recovery Collector
+Reports	Authorized management
+
+13. System Business Rules
+ID	Business rule
+BR-001	Every claim must have a unique reference number.
+BR-002	Every claim must be assigned to a branch.
+BR-003	Every employee must have an active account to access the system.
+BR-004	Every employee must have an authorized role.
+BR-005	Permissions shall be configurable by System Admin.
+BR-006	Clients can only access their own claims.
+BR-007	Garages can only access claims and bids assigned or invited to them.
+BR-008	Claim Adjuster prepares designated claim-related requests.
+BR-009	Claim Manager approves designated operational requests.
+BR-010	Survey Supervisor reviews Surveyor reports.
+BR-011	Surveyor Head approves designated technical reports.
+BR-012	Client approval is required at designated stages.
+BR-013	Client complaints initiate reassessment.
+BR-014	Reassigned inspections retain assignment history.
+BR-015	Garages cannot perform unauthorized additional repairs.
+BR-016	Committee decisions must be recorded.
+BR-017	Vehicle release requires all configured approvals.
+BR-018	Approval activities record the responsible employee.
+BR-019	Claims cannot close while mandatory activities remain incomplete.
+BR-020	Cross-branch access requires explicit authorization.
+
+14. Claim Lifecycle and Closure Requirements
+14.1 Claim Closure Conditions
+•	Insurance verification is completed or the exception is formally resolved.
+•	Required investigation is completed.
+•	Required technical assessments are approved.
+•	Garage bidding is completed where applicable.
+•	Work order is approved.
+•	Repair completion is confirmed.
+•	Final inspection is approved.
+•	Client confirmation is recorded where required.
+•	Vehicle release is authorized and final handover recorded.
+•	Financial and recovery activities are resolved or formally transferred to the appropriate post-claim process.
+•	Mandatory documents are available.
+14.2 Claim Statuses
+•	Open
+•	In Progress
+•	Pending Approval
+•	Pending Client Action
+•	Pending Garage Action
+•	Pending Release
+•	Released
+•	Closed
+•	Cancelled
+•	Reopened
+A closed claim may only be reopened by an authorized role with a recorded reason. Task completion and overall claim closure are separate concepts.
+15. Acceptance Criteria and System Testing
+15.1 User Management Tests
+Test ID	Scenario	Expected result
+TC-001	System Admin creates user	User successfully created
+TC-002	Duplicate username entered	System rejects duplicate
+TC-003	Assign user group	Correct group assigned
+TC-004	Assign role	Correct role permissions applied
+TC-005	Deactivate user	Login access blocked
+TC-006	Unauthorized user accesses admin page	Access denied
+TC-007	User accesses another branch claim	Access denied unless authorized
+
+15.2 Claim Workflow Tests
+Test ID	Scenario	Expected result
+TC-008	Client submits claim	Unique reference generated
+TC-009	Claim Adjuster registers claim	Claim registered
+TC-010	Policy verification completed	Verification status updated
+TC-011	Vehicle is non-drivable	Towing workflow initiated
+TC-012	Vehicle is drivable	Inspection workflow initiated
+TC-013	Claim Manager approves assessment	Technical assignment enabled
+TC-014	Surveyor submits report	Supervisor receives report
+TC-015	Supervisor approves report	Surveyor Head receives report
+TC-016	Client complains	Reassessment workflow initiated
+TC-017	Client approves report	Bidding process can proceed
+
+15.3 Garage and Release Tests
+Test ID	Scenario	Expected result
+TC-018	Garage submits bid	Bid document recorded
+TC-019	Committee opens bid	Opening activity recorded
+TC-020	Committee selects winner	Winning garage recorded
+TC-021	Claim Adjuster prepares work order	Work order submitted
+TC-022	Claim Manager approves work order	Garage receives authorization
+TC-023	Garage requests additional work	Additional approval process initiated
+TC-024	Garage announces completion	Surveyor receives inspection task
+TC-025	Surveyor rejects repair	Garage receives correction request
+TC-026	Client approves completed repair	Release process enabled
+TC-027	Claim Manager approves release	Non-Technical Manager receives task
+TC-028	Garage releases vehicle	Release recorded
+TC-029	Authorized user closes claim	Claim status becomes closed
+
+15.4 Security Tests
+•	Employees cannot approve their own prepared transactions.
+•	Clients cannot access another client's claim.
+•	Garages cannot access competitors' bids.
+•	Unauthorized users cannot change approvals.
+•	Deactivated employees cannot log in.
+•	Branch restrictions are enforced.
+•	Audit logs cannot be modified by ordinary users.
+•	Sensitive documents cannot be accessed through unauthorized URLs.
+16. Recommended Technical Architecture
+PRESENTATION LAYER
+  Responsive Web Application: Staff Portal | Client Portal | Garage Portal
+
+APPLICATION / API LAYER
+  Authentication | RBAC | Business Logic | Validation | Workflow Engine
+
+APPLICATION SERVICES
+  Claim Services | Workflow Services | Administration | Garage Services
+  Notification Services | Reporting Services
+
+DATA AND STORAGE LAYER
+  Relational Database | Document Storage | Audit Logs | Backup
+
+EXTERNAL INTEGRATIONS
+  Policy System | SMS Gateway | Email Service | Finance System
+16.1 Suggested Technology Stack
+Layer	Recommended technology
+Frontend	React or Next.js
+Backend	ASP.NET Core or Laravel
+Database	PostgreSQL
+API	REST API
+Authentication	Secure sessions or OAuth 2.0 / OpenID Connect
+Document storage	S3-compatible object storage
+Reporting	Power BI or application reporting
+Deployment	Cloud or company-managed server
+Web server	Nginx or IIS
+Version control	Git
+Testing	Automated API and browser testing
+
+These are recommendations, not mandatory requirements. The project team should select one backend and one frontend framework before implementation.
+17. Implementation Phases
+Phase	Scope
+1. System Administration	Users, groups, roles, permissions, branches, login and security.
+2. Client and Claim Registration	Client portal, notifications, registration, insurance verification and police requests.
+3. Towing and Investigation	Towing requests, assignments, handover and investigation.
+4. Technical Assessment	Survey assignments, joint/non-joint assessments, reports, approvals and complaints.
+5. Garage and Bidding	Garage registration, invitations, submissions, committee evaluation and winner selection.
+6. Repair Management	Work orders, additional repairs, repair progress and final inspection.
+7. Release and Recovery	Release approvals, garage release, recovery collection and claim closure.
+8. Reporting and Deployment	Dashboards, reports, notifications, security testing, UAT and production deployment.
+
+18. Outstanding Business Decisions
+No.	Decision	Recommended approach
+1	Who determines claim branch?	Configurable branch assignment rules.
+2	Who verifies insurance coverage?	Underwriter or designated verification authority.
+3	Who authorizes police report requests?	Claim Adjuster under approved procedures.
+4	Who constitutes Bid Committee?	Configurable committee membership.
+5	Who approves winning bid?	Committee decision plus configured financial authorization.
+6	Who authorizes towing expenses?	Authorized operational approver.
+7	Who approves vehicle handover?	Handover Officer records receipt; supervisor handles exceptions.
+8	Who approves additional repair costs?	Claim Manager after technical assessment.
+9	Who confirms final vehicle collection?	Client or authorized recipient.
+10	Who closes claim?	Designated authorized Claim Manager or closure officer.
+
+These decisions must be confirmed by management and captured in an approved business rules register before development.
+19. Final System Deliverables
+No.	Deliverable
+1	Approved SRS document
+2	System architecture document
+3	Database design and ER diagram
+4	User interface and UX designs
+5	Role and permission matrix
+6	Claim workflow diagrams
+7	API specifications
+8	Functional web application
+9	Client portal
+10	Garage portal
+11	Testing documentation
+12	User training materials
+13	System administration manual
+14	Deployment documentation
+15	Backup and recovery procedures
+
+20. Final Acceptance Statement
+The Motor Claim Management System shall provide a centralized, secure, multi-branch web-based platform for managing the complete motor insurance claim lifecycle.
+The system shall enforce role-based access, departmental responsibilities, separate preparation and approval authority, automated workflow assignments, client and garage access, document management, reporting and auditability.
+The system shall ensure that each claim follows its designated business process from initial client notification through insurance verification, investigation, assessment, bidding, repair, inspection and final vehicle release.
+END OF DOCUMENT
